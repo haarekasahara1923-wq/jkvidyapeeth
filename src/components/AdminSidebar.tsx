@@ -68,7 +68,7 @@ export default function AdminSidebar() {
         </nav>
 
         <a
-          href="https://udba.vercel.app"
+          href="https://erp-chi-teal.vercel.app"
           target="_blank"
           rel="noopener noreferrer"
           className={styles.manageSchoolBtn}
