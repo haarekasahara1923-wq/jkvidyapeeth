@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { BRANCHES, BranchId, getBranchById } from "@/lib/branches";
 
 export default function AdminGallery() {
   const [items, setItems] = useState<any[]>([]);
@@ -8,8 +9,10 @@ export default function AdminGallery() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [saving, setSaving] = useState(false);
   const [addType, setAddType] = useState<"photo" | "video">("photo");
+  const [branchFilter, setBranchFilter] = useState<"all" | BranchId>("all");
 
   const [newItem, setNewItem] = useState({
+    branch: "khaniyadhana" as BranchId,
     category: "General",
     description: "",
   });
@@ -144,6 +147,7 @@ export default function AdminGallery() {
           body: JSON.stringify({
             title: file.name.split('.')[0], // Auto-generate title from filename
             type: addType,
+            branch: newItem.branch,
             cloudinaryUrl: uploadData.secure_url,
             cloudinaryPublicId: uploadData.public_id,
             thumbnailUrl: uploadData.thumbnail_url || uploadData.secure_url,
@@ -159,7 +163,7 @@ export default function AdminGallery() {
 
       setMsg(`Successfully added ${successCount} out of ${selectedFiles.length} items!`);
       setShowAddModal(false);
-      setNewItem({ category: "General", description: "" });
+      setNewItem({ branch: branchFilter === "all" ? "khaniyadhana" : branchFilter, category: "General", description: "" });
       setSelectedFiles([]);
       if (fileInputRef.current) fileInputRef.current.value = "";
       fetchItems();
@@ -172,10 +176,14 @@ export default function AdminGallery() {
 
   const openModalFor = (type: "photo" | "video") => {
     setAddType(type);
-    setNewItem({ category: "General", description: "" });
+    setNewItem({ branch: branchFilter === "all" ? "khaniyadhana" : branchFilter, category: "General", description: "" });
     setSelectedFiles([]);
     setShowAddModal(true);
   };
+
+  const filteredItems = branchFilter === "all"
+    ? items
+    : items.filter((item) => (item.branch || "khaniyadhana") === branchFilter);
 
   return (
     <div>
@@ -212,15 +220,52 @@ export default function AdminGallery() {
         </div>
       )}
 
+      <div style={{ display: "flex", gap: "10px", marginBottom: "20px", flexWrap: "wrap" }}>
+        <button
+          onClick={() => setBranchFilter("all")}
+          style={{
+            padding: "8px 16px",
+            borderRadius: "6px",
+            border: "1px solid #ddd",
+            cursor: "pointer",
+            fontWeight: 600,
+            background: branchFilter === "all" ? "var(--primary-color)" : "white",
+            color: branchFilter === "all" ? "white" : "#333",
+          }}
+        >
+          All Branches ({items.length})
+        </button>
+        {BRANCHES.map((b) => {
+          const count = items.filter((i) => (i.branch || "khaniyadhana") === b.id).length;
+          return (
+            <button
+              key={b.id}
+              onClick={() => setBranchFilter(b.id)}
+              style={{
+                padding: "8px 16px",
+                borderRadius: "6px",
+                border: "1px solid #ddd",
+                cursor: "pointer",
+                fontWeight: 600,
+                background: branchFilter === b.id ? "var(--primary-color)" : "white",
+                color: branchFilter === b.id ? "white" : "#333",
+              }}
+            >
+              {b.name} ({count})
+            </button>
+          );
+        })}
+      </div>
+
       {loading ? (
         <p>Loading gallery items...</p>
-      ) : items.length === 0 ? (
+      ) : filteredItems.length === 0 ? (
         <div style={{ padding: '40px', background: 'white', borderRadius: '8px', textAlign: 'center', color: '#888' }}>
-          No media found. Click "Add Images" or "Add Videos" above!
+          No media found for this selection. Click "Add Images" or "Add Videos" above!
         </div>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: '20px' }}>
-          {items.map(item => (
+          {filteredItems.map(item => (
             <div 
               key={item.id} 
               style={{ 
@@ -255,7 +300,10 @@ export default function AdminGallery() {
               )}
               <div style={{ padding: '15px' }}>
                 <h4 style={{ margin: '0 0 5px', fontSize: '1rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.title}</h4>
-                <p style={{ margin: '0 0 15px', color: '#888', fontSize: '0.8rem', textTransform: 'capitalize' }}>{item.type} • {item.category}</p>
+                <p style={{ margin: '0 0 6px', color: '#888', fontSize: '0.8rem', textTransform: 'capitalize' }}>{item.type} • {item.category}</p>
+                <p style={{ margin: '0 0 12px', color: '#1A4731', fontSize: '0.78rem', fontWeight: 600 }}>
+                  📍 {getBranchById(item.branch)?.address || "Khaniyadhana, Shivpuri (MP)"}
+                </p>
                 <button 
                   onClick={() => handleDelete(item.id)}
                   style={{ width: '100%', padding: '8px', background: '#ffebee', color: '#c62828', border: 'none', borderRadius: '4px', cursor: 'pointer', fontWeight: 'bold' }}
@@ -275,6 +323,21 @@ export default function AdminGallery() {
             <h2 style={{ marginTop: 0, color: "var(--secondary-color)" }}>
               Add Multiple {addType === "photo" ? "Images" : "Videos"}
             </h2>
+
+            <div style={{ marginBottom: "15px" }}>
+              <label style={{ display: "block", marginBottom: "5px", fontWeight: "500" }}>Branch *</label>
+              <select
+                value={newItem.branch}
+                onChange={(e) => setNewItem({ ...newItem, branch: e.target.value as BranchId })}
+                style={{ width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ddd", boxSizing: "border-box" }}
+              >
+                {BRANCHES.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name} — {b.address}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <div style={{ marginBottom: "15px" }}>
               <label style={{ display: "block", marginBottom: "5px", fontWeight: "500" }}>Select Files from Device *</label>

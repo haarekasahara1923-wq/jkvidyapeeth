@@ -3,12 +3,24 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { galleryItems } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
+import { getBranchById } from "@/lib/branches";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const items = await db.select().from(galleryItems).orderBy(desc(galleryItems.createdAt));
+    const { searchParams } = new URL(request.url);
+    const branchParam = searchParams.get("branch");
+    const validBranch = getBranchById(branchParam);
+
+    const items = validBranch
+      ? await db
+          .select()
+          .from(galleryItems)
+          .where(eq(galleryItems.branch, validBranch.id))
+          .orderBy(desc(galleryItems.createdAt))
+      : await db.select().from(galleryItems).orderBy(desc(galleryItems.createdAt));
+
     return NextResponse.json({ success: true, items });
   } catch (error) {
     console.error("Failed to fetch gallery items:", error);
@@ -19,11 +31,13 @@ export async function GET() {
 export async function POST(request: Request) {
   try {
     const data = await request.json();
-    const { title, type, cloudinaryUrl, cloudinaryPublicId, thumbnailUrl, category, description } = data;
+    const { title, type, cloudinaryUrl, cloudinaryPublicId, thumbnailUrl, category, description, branch } = data;
 
     if (!title || !cloudinaryUrl) {
       return NextResponse.json({ error: "Title and Image URL are required" }, { status: 400 });
     }
+
+    const validBranch = getBranchById(branch)?.id || "khaniyadhana";
 
     const newItem = await db.insert(galleryItems).values({
       title,
@@ -33,6 +47,7 @@ export async function POST(request: Request) {
       thumbnailUrl: thumbnailUrl || cloudinaryUrl,
       category: category || "General",
       description: description || null,
+      branch: validBranch,
     }).returning();
 
     revalidatePath("/gallery");

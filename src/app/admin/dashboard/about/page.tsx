@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import { BRANCHES, getBranchById, SCHOOL_NAME } from "@/lib/branches";
 
 export default function AdminAbout() {
   const [items, setItems] = useState<any[]>([]);
@@ -126,6 +127,7 @@ export default function AdminAbout() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...editItem,
+          branch: editItem.role === "principal" ? (editItem.branch || "khaniyadhana") : null,
           photoUrl: finalPhotoUrl,
           photoPublicId: finalPhotoPublicId
         }),
@@ -160,7 +162,7 @@ export default function AdminAbout() {
         <h1 style={{ fontSize: "2rem", color: "var(--secondary-color)" }}>About Us Manager</h1>
         <button
           onClick={() => {
-            setEditItem({ role: "director", name: "", designation: "", message: "", photoUrl: "", photoPublicId: "" });
+            setEditItem({ role: "director", branch: "khaniyadhana", name: "", designation: "", message: "", photoUrl: "", photoPublicId: "" });
             setSelectedFile(null);
           }}
           style={{ padding: "10px 20px", background: "var(--primary-color)", color: "white", border: "none", borderRadius: "6px", cursor: "pointer", fontWeight: "bold" }}
@@ -178,7 +180,7 @@ export default function AdminAbout() {
           <div style={{ ...cardStyle, background: "#f8f9fa", border: "1px solid #ddd" }}>
             <h2 style={{ marginTop: 0 }}>School General Information</h2>
             <div style={{ marginBottom: "15px" }}>
-              <label style={{ display: "block", marginBottom: "5px", fontWeight: "600" }}>About JK Vidyapeeth School</label>
+              <label style={{ display: "block", marginBottom: "5px", fontWeight: "600" }}>About {SCHOOL_NAME}</label>
               <textarea
                 value={aboutSchoolText}
                 onChange={e => setAboutSchoolText(e.target.value)}
@@ -222,7 +224,19 @@ export default function AdminAbout() {
               <div style={{ display: "flex", gap: "20px", alignItems: "center" }}>
                 {item.photoUrl && <img src={item.photoUrl} alt={item.name} style={{ width: "80px", height: "80px", borderRadius: "50%", objectFit: "cover" }} />}
                 <div style={{ flex: 1 }}>
-                  <h3 style={{ margin: "0 0 5px", textTransform: "capitalize" }}>{item.role} — {item.name}</h3>
+                  <h3 style={{ margin: "0 0 5px", textTransform: "capitalize" }}>
+                    {item.role} — {item.name}
+                    {item.role === "principal" && (
+                      <span style={{ fontSize: "0.85rem", fontWeight: 500, color: "#1A4731", marginLeft: "8px" }}>
+                        ({getBranchById(item.branch)?.address || "Khaniyadhana, Shivpuri (MP)"})
+                      </span>
+                    )}
+                    {item.role === "director" && (
+                      <span style={{ fontSize: "0.85rem", fontWeight: 500, color: "#666", marginLeft: "8px" }}>
+                        (Both Branches)
+                      </span>
+                    )}
+                  </h3>
                   <p style={{ margin: "0 0 5px", color: "#666" }}>{item.designation}</p>
                   <p style={{ margin: 0, color: "#888", fontSize: "0.9rem" }}>{item.message?.substring(0, 100)}...</p>
                 </div>
@@ -254,12 +268,30 @@ export default function AdminAbout() {
 
             <div style={{ marginBottom: "15px" }}>
               <label style={{ display: "block", marginBottom: "5px", fontWeight: "500" }}>Role</label>
-              <select value={editItem.role} onChange={e => setEditItem({ ...editItem, role: e.target.value })}
+              <select
+                value={editItem.role}
+                onChange={e => setEditItem({ ...editItem, role: e.target.value, branch: e.target.value === "principal" ? (editItem.branch || "khaniyadhana") : null })}
                 style={{ width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ddd" }}>
-                <option value="director">Director</option>
-                <option value="principal">Principal</option>
+                <option value="director">Director (Same for Both Branches)</option>
+                <option value="principal">Principal (Branch-wise)</option>
               </select>
             </div>
+
+            {editItem.role === "principal" && (
+              <div style={{ marginBottom: "15px" }}>
+                <label style={{ display: "block", marginBottom: "5px", fontWeight: "500" }}>Branch</label>
+                <select
+                  value={editItem.branch || "khaniyadhana"}
+                  onChange={e => setEditItem({ ...editItem, branch: e.target.value })}
+                  style={{ width: "100%", padding: "10px", borderRadius: "6px", border: "1px solid #ddd" }}>
+                  {BRANCHES.map((b) => (
+                    <option key={b.id} value={b.id}>
+                      {b.name} — {b.address}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
             <div style={{ marginBottom: "15px" }}>
               <label style={{ display: "block", marginBottom: "5px", fontWeight: "500" }}>Name</label>

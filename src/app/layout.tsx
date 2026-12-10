@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "JK Vidyapeeth School, Jaderua Gate, Pinto Park, Gwalior",
-  description: "Official website of JK Vidyapeeth School — Jaderua Gate, Pinto Park, Gwalior. Contact: +918962678915",
+  title: "Maa Saraswati Gyan Mandir — Khaniyadhana & Redi Chauraha, Shivpuri (MP)",
+  description: "Official website of Maa Saraswati Gyan Mandir — Khaniyadhana & Redi Chauraha, Shivpuri (MP).",
 };
 
 export default function RootLayout({

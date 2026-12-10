@@ -25,7 +25,7 @@ export default async function PublicLayout({
       .orderBy(asc(announcements.displayOrder));
     announcementTexts = rows.map((r) => r.text);
     if (announcementTexts.length === 0) {
-      announcementTexts = ["Welcome to JK Vidyapeeth School — Admissions Open 2025-26!"];
+      announcementTexts = ["Welcome to Maa Saraswati Gyan Mandir — Admissions Open at Khaniyadhana & Redi Chauraha, Shivpuri (MP)!"];
     }
 
     const contactRows = await db.select().from(contactInfo).limit(1);
@@ -39,12 +39,12 @@ export default async function PublicLayout({
     // fallback if DB fails
   }
 
-  const schoolName = settingsMap["school_name"] || "JK Vidyapeeth School";
+  const schoolName = settingsMap["school_name"] || "Maa Saraswati Gyan Mandir";
   const tagline = settingsMap["school_tagline"] || "Empowering Minds · Shaping Futures · Building Leaders";
   const logoUrl = settingsMap["school_logo_url"] || "";
   const phone = contact?.phone || "+918962678915";
-  const email = contact?.email || "jkvidyapeeth@gmail.com";
-  const address = contact?.address || "Jaderua Gate, Pinto Park, Gwalior";
+  const email = contact?.email || "maasaraswatigyanmandir@gmail.com";
+  const address = contact?.address || "Khaniyadhana & Redi Chauraha, Shivpuri (MP)";
 
   return (
     <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>

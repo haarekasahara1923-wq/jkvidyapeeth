@@ -36,7 +36,7 @@ function useCountUp(target: number, duration = 2000) {
 export default function Home() {
   const [isLeadFormOpen, setIsLeadFormOpen] = useState(false);
   const [heroUrl, setHeroUrl] = useState<string>('');
-  const [schoolName, setSchoolName] = useState<string>('JK Vidyapeeth School');
+  const [schoolName, setSchoolName] = useState<string>('Maa Saraswati Gyan Mandir');
   const [schoolTagline, setSchoolTagline] = useState<string>('Empowering Minds · Shaping Futures · Building Leaders');
   const years   = useCountUp(15);
   const students = useCountUp(500);
@@ -68,7 +68,7 @@ export default function Home() {
         <div className={styles.heroOverlay} />
         <div className={styles.heroContent}>
           <div className={`${styles.heroBadge} animate-fade-in`}>
-            🏆 &nbsp; Day Boarding School — Jaderua Gate, Pinto Park, Gwalior
+            ✨ &nbsp; Nurturing Wisdom, Values &amp; Excellence — Shivpuri (MP)
           </div>
           <h1 className={`${styles.heroSchoolName} animate-fade-in-2`}>
             {schoolName}
@@ -77,7 +77,7 @@ export default function Home() {
             ✦ {schoolTagline} ✦
           </p>
           <p className={`${styles.heroSubtitle} animate-fade-in-3`}>
-            Where vision meets modern education — nurturing confident, compassionate leaders of tomorrow in Gwalior, MP.
+            Where vision meets modern education — shaping confident, compassionate leaders of tomorrow across Khaniyadhana &amp; Redi Chauraha, Shivpuri (MP).
           </p>
           <div className={`${styles.ctaGroup} animate-fade-in-3`}>
             <button className="btn-primary" onClick={() => setIsLeadFormOpen(true)}>
@@ -124,7 +124,7 @@ export default function Home() {
             A Legacy of <span className="gradient-text">Excellence</span> in Education
           </h2>
           <p className={styles.aboutPara}>
-            At JK Vidyapeeth School, we believe every child is a unique gift. With a holistic approach — blending academic rigor, cultural values, and modern innovation, we nurture every student to reach their full potential.
+            At {schoolName}, we believe every child is a unique gift. With a holistic approach — blending academic rigor, cultural values, and modern innovation, we nurture every student to reach their full potential.
           </p>
           <p className={styles.aboutPara}>
             Our dedicated faculty, state-of-the-art facilities, and vibrant co-curricular programs ensure that every student reaches their full potential and steps out as a confident, compassionate global citizen.
@@ -136,7 +136,7 @@ export default function Home() {
         <div className={`${styles.aboutImageWrap} animate-slide-right`}>
           <img
             src="https://images.unsplash.com/photo-1580582932707-520aed937b7b?q=80&w=800&auto=format&fit=crop"
-            alt="School Activities &amp; Events at JK Vidyapeeth School"
+            alt={`School Activities & Events at ${schoolName}`}
             className={styles.aboutImg}
           />
           <div className={styles.aboutImageBadge}>

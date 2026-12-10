@@ -31,6 +31,7 @@ export const galleryItems = pgTable("gallery_items", {
   thumbnailUrl: text("thumbnail_url"),
   category: varchar("category", { length: 100 }),
   description: text("description"),
+  branch: varchar("branch", { length: 50 }).default("khaniyadhana"),
   displayOrder: integer("display_order").default(0),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -39,6 +40,7 @@ export const galleryItems = pgTable("gallery_items", {
 export const aboutContent = pgTable("about_content", {
   id: serial("id").primaryKey(),
   role: aboutRoleEnum("role").notNull(),
+  branch: varchar("branch", { length: 50 }),
   name: varchar("name", { length: 100 }).notNull(),
   designation: varchar("designation", { length: 150 }),
   message: text("message"),

@@ -80,6 +80,71 @@
   font-weight: 600;
 }
 
+.branchDropdownWrap {
+  position: relative;
+}
+
+.branchTrigger {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--primary);
+  background: rgba(201,168,76,0.18);
+  border: 1px solid rgba(201,168,76,0.55);
+  padding: 8px 16px;
+  border-radius: 50px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.25s ease;
+}
+
+.branchTrigger:hover {
+  background: rgba(201,168,76,0.30);
+}
+
+.branchMenu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 260px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(13, 43, 29, 0.18);
+  border: 1px solid rgba(26, 71, 49, 0.14);
+  padding: 8px;
+  z-index: 300;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.branchItem {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text-dark);
+  transition: background 0.2s ease;
+}
+
+.branchItem:hover {
+  background: rgba(26, 71, 49, 0.08);
+}
+
+.branchItemTitle {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--primary);
+}
+
+.branchItemSub {
+  font-size: 0.78rem;
+  color: var(--text-light);
+}
+
 .callButton {
   display: flex;
   align-items: center;
@@ -138,6 +203,13 @@
 
   .nav.navOpen {
     display: flex;
+  }
+
+  .branchMenu {
+    position: static;
+    margin-top: 6px;
+    box-shadow: none;
+    border: 1px solid rgba(26, 71, 49, 0.12);
   }
 
   .schoolName {

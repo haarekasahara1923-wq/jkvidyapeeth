@@ -104,6 +104,62 @@
   padding-left: 4px;
 }
 
+.branchDropdownWrap {
+  position: relative;
+}
+
+.branchTrigger {
+  background: rgba(201, 168, 76, 0.16);
+  border: 1px solid rgba(201, 168, 76, 0.45);
+  color: #f0d080;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: var(--transition);
+}
+
+.branchTrigger:hover {
+  background: rgba(201, 168, 76, 0.28);
+}
+
+.branchMenu {
+  margin-top: 8px;
+  background: rgba(7, 25, 15, 0.96);
+  border: 1px solid rgba(201, 168, 76, 0.35);
+  border-radius: 10px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 280px;
+}
+
+.branchMenuLink {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 12px;
+  border-radius: 6px;
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  font-size: 0.88rem;
+  transition: background 0.2s ease;
+}
+
+.branchMenuLink:hover {
+  background: rgba(201, 168, 76, 0.18);
+  color: #f0d080;
+}
+
+.branchMenuSub {
+  font-size: 0.76rem;
+  opacity: 0.72;
+}
+
 .footerText {
   font-size: 0.95rem;
   line-height: 2;
