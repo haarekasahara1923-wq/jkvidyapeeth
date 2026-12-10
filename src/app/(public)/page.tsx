@@ -36,17 +36,23 @@ function useCountUp(target: number, duration = 2000) {
 export default function Home() {
   const [isLeadFormOpen, setIsLeadFormOpen] = useState(false);
   const [heroUrl, setHeroUrl] = useState<string>('');
+  const [schoolName, setSchoolName] = useState<string>('JK Vidyapeeth School');
+  const [schoolTagline, setSchoolTagline] = useState<string>('Empowering Minds · Shaping Futures · Building Leaders');
   const years   = useCountUp(15);
   const students = useCountUp(500);
   const teachers = useCountUp(40);
 
   useEffect(() => {
-    fetch('/api/settings')
+    fetch('/api/settings', { cache: 'no-store' })
       .then(r => r.json())
       .then(data => {
         if (data.success) {
           const h = data.settings.find((s: any) => s.key === 'hero_image_url');
           if (h && h.value) setHeroUrl(h.value);
+          const n = data.settings.find((s: any) => s.key === 'school_name');
+          if (n && n.value) setSchoolName(n.value);
+          const t = data.settings.find((s: any) => s.key === 'school_tagline');
+          if (t && t.value) setSchoolTagline(t.value);
         }
       })
       .catch(() => {});
@@ -65,10 +71,10 @@ export default function Home() {
             🏆 &nbsp; Day Boarding School — Jaderua Gate, Pinto Park, Gwalior
           </div>
           <h1 className={`${styles.heroSchoolName} animate-fade-in-2`}>
-            JK Vidyapeeth School
+            {schoolName}
           </h1>
           <p className={`${styles.heroTagline} animate-fade-in-2`}>
-            ✦ Empowering Minds &nbsp;·&nbsp; Shaping Futures &nbsp;·&nbsp; Building Leaders ✦
+            ✦ {schoolTagline} ✦
           </p>
           <p className={`${styles.heroSubtitle} animate-fade-in-3`}>
             Where vision meets modern education — nurturing confident, compassionate leaders of tomorrow in Gwalior, MP.

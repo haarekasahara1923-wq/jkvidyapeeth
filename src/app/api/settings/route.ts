@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { db } from "@/db";
 import { siteSettings } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -24,18 +24,28 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Invalid data format" }, { status: 400 });
     }
 
-    // Upsert each setting
-    for (const { key, value } of settings) {
-      const existing = await db.select().from(siteSettings).where(eq(siteSettings.key, key)).limit(1);
-      if (existing.length > 0) {
-        await db.update(siteSettings)
-          .set({ value, updatedAt: new Date() })
-          .where(eq(siteSettings.key, key));
-      } else {
-        await db.insert(siteSettings).values({ key, value });
-      }
+    const validSettings = settings
+      .filter((item): item is { key: string; value?: unknown } => Boolean(item && typeof item.key === "string" && item.key.trim()))
+      .map((item) => ({
+        key: item.key.trim(),
+        value: item.value == null ? "" : String(item.value),
+        updatedAt: new Date(),
+      }));
+
+    if (validSettings.length > 0) {
+      await db
+        .insert(siteSettings)
+        .values(validSettings)
+        .onConflictDoUpdate({
+          target: siteSettings.key,
+          set: {
+            value: sql`excluded.value`,
+            updatedAt: new Date(),
+          },
+        });
     }
 
+    revalidatePath("/", "layout");
     revalidatePath("/");
     revalidatePath("/about");
     revalidatePath("/contact");

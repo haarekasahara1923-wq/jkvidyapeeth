@@ -1,6 +1,31 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
 
+async function fetchJsonWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, { ...options, signal: controller.signal });
+    const text = await res.text();
+    let data: any = {};
+    if (text) {
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = { error: text };
+      }
+    }
+    return { res, data };
+  } catch (err: any) {
+    if (err?.name === "AbortError") {
+      throw new Error("Request timed out. Please check your connection and try again.");
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export default function AdminSettings() {
   const [settings, setSettings] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
@@ -19,7 +44,7 @@ export default function AdminSettings() {
   ];
 
   useEffect(() => {
-    fetch("/api/settings")
+    fetch("/api/settings", { cache: "no-store" })
       .then(r => r.json())
       .then(data => {
         if (data.success) {
@@ -27,6 +52,10 @@ export default function AdminSettings() {
           data.settings.forEach((s: any) => { map[s.key] = s.value || ""; });
           setSettings(map);
         }
+        setLoading(false);
+      })
+      .catch(() => {
+        setMsg("Error: Failed to load existing settings.");
         setLoading(false);
       });
   }, []);
@@ -53,8 +82,11 @@ export default function AdminSettings() {
     try {
       if (selectedFile) {
         setMsg("Uploading logo...");
-        const sigRes = await fetch("/api/cloudinary-sign");
-        const sigData = await sigRes.json();
+        const { res: sigRes, data: sigData } = await fetchJsonWithTimeout(
+          "/api/cloudinary-sign",
+          { cache: "no-store" },
+          15000
+        );
         
         if (!sigRes.ok || !sigData.signature) {
           throw new Error(sigData.error || "Failed to get upload signature");
@@ -66,12 +98,14 @@ export default function AdminSettings() {
         formData.append("timestamp", sigData.timestamp);
         formData.append("signature", sigData.signature);
         
-        const uploadRes = await fetch(`https://api.cloudinary.com/v1_1/${sigData.cloudName}/image/upload`, {
-          method: "POST",
-          body: formData
-        });
-        const uploadData = await uploadRes.json();
-        if (!uploadRes.ok) throw new Error(uploadData.error?.message || "Cloudinary upload failed");
+        const { res: uploadRes, data: uploadData } = await fetchJsonWithTimeout(
+          `https://api.cloudinary.com/v1_1/${sigData.cloudName}/image/upload`,
+          { method: "POST", body: formData },
+          45000
+        );
+        if (!uploadRes.ok || !uploadData.secure_url) {
+          throw new Error(uploadData.error?.message || uploadData.error || "Cloudinary upload failed");
+        }
         
         updatedSettings["school_logo_url"] = uploadData.secure_url;
         setSettings(updatedSettings); // Update local state so preview updates
@@ -80,22 +114,25 @@ export default function AdminSettings() {
       setMsg("Saving settings...");
 
       const entries = Object.entries(updatedSettings).map(([key, value]) => ({ key, value }));
-      const res = await fetch("/api/settings", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ settings: entries }),
-      });
-      const data = await res.json();
+      const { res, data } = await fetchJsonWithTimeout(
+        "/api/settings",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ settings: entries }),
+        },
+        15000
+      );
       
-      if (data.success) {
+      if (res.ok && data.success) {
         setMsg("Settings saved successfully!");
         setSelectedFile(null);
         if (fileInputRef.current) fileInputRef.current.value = "";
       } else {
-        setMsg("Error: " + (data.error || "Unknown"));
+        setMsg("Error: " + (data.error || `Request failed (${res.status})`));
       }
     } catch (err: any) {
-      setMsg("Error: " + err.message);
+      setMsg("Error: " + (err?.message || "Failed to save settings"));
     } finally {
       setSaving(false);
     }
